@@ -137,7 +137,9 @@ async function JobDetails({ params }: { params: { id: string } }) {
     }
 
     const mappedIndustryJobType = industryJobTypeMapping[job.industry] || '🎯 sports';
-    const descriptionHtml = marked(job.description);
+    // Open description links in a new tab, for markdown links and raw <a> tags alike, unless a target is already set.
+    const descriptionHtml = (marked(job.description) as string)
+        .replace(/<a (?![^>]*\btarget=)/g, '<a target="_blank" rel="noopener noreferrer" ');
     const datePosted = new Date(job.start_date);
     const validThrough = format(addMonths(datePosted, 2), 'yyyy-MM-dd');
 

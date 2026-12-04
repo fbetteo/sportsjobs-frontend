@@ -13,6 +13,14 @@ type JobApplyButtonProps = {
     buttonLocation: 'hero' | 'bottom';
 };
 
+const BARE_EMAIL_PATTERN = /^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/;
+
+// Some jobs are applied to by email; a bare address would otherwise resolve as a relative link on our site.
+function toApplyHref(applyUrl: string): string {
+    const trimmedUrl = (applyUrl || '').trim();
+    return BARE_EMAIL_PATTERN.test(trimmedUrl) ? `mailto:${trimmedUrl}` : trimmedUrl;
+}
+
 export default function JobApplyButton({
     applyUrl,
     jobId,
@@ -20,12 +28,14 @@ export default function JobApplyButton({
     company,
     buttonLocation,
 }: JobApplyButtonProps) {
-    const destinationUrl = buildAttributedOutboundUrl(applyUrl, {
+    const applyHref = toApplyHref(applyUrl);
+    const isEmail = applyHref.toLowerCase().startsWith('mailto:');
+    const destinationUrl = buildAttributedOutboundUrl(applyHref, {
         medium: 'job_board',
         campaign: 'job_application',
         content: jobSlug || jobId,
     });
-    const destinationDomain = getOutboundDestinationDomain(applyUrl) || 'invalid';
+    const destinationDomain = isEmail ? 'email' : getOutboundDestinationDomain(applyHref) || 'invalid';
     const isHero = buttonLocation === 'hero';
 
     const handleApplyClick = () => {
@@ -41,7 +51,7 @@ export default function JobApplyButton({
         <Button
             as="a"
             href={destinationUrl}
-            target="_blank"
+            target={isEmail ? undefined : '_blank'}
             rel="noopener"
             referrerPolicy="origin"
             onClick={handleApplyClick}

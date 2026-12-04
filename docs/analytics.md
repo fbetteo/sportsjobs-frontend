@@ -98,6 +98,7 @@ All signup events include `signup_funnel_id` where available. Do not send contac
   - Properties are `job_id`, `company`, `destination_domain`, and `button_location` (`hero` or `bottom`)
   - `apply_click` measures application intent, not a confirmed completed application
   - Apply destinations receive an origin-only SportsJobs referrer; the full job-detail URL is not disclosed
+  - An `apply_url` that is a bare email address becomes a `mailto:` link that opens in the same tab, with `destination_domain` set to `email`
 
 - `components/JobPageUpsell.tsx`
   - Emits `job_page_upsell_click` with `job_id` and `expired` when an anonymous visitor clicks the job-page membership CTA
