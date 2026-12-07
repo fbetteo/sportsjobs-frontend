@@ -419,6 +419,7 @@ export default function HomeContent({ initialJobs = [], initialFeaturedJobs = []
                 </Center>
                 <Center width="100%">
                     <Box
+                        id="current-openings"
                         width="100%"
                         px={4}
                         maxW="container.lg"

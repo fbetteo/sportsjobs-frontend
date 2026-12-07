@@ -25,6 +25,7 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import NextLink from 'next/link';
+import { useUser } from '@auth0/nextjs-auth0/client';
 import { FaCheckCircle, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import type { JobLandingPageConfig, LandingPageJob } from '@/lib/jobLandingPages';
 import { jobLandingPages } from '@/lib/jobLandingPages';
@@ -44,7 +45,18 @@ interface Props {
   lastChecked: string;
 }
 
+// Members already have access: send them to the full list with this page's filters set.
+// Keyword-only pages (matchAny, no filters) have no dropdown equivalent and get the unfiltered list.
+function memberJobsHref(config: JobLandingPageConfig) {
+  const query = new URLSearchParams(config.filters ?? {}).toString();
+  return `/${query ? `?${query}` : ''}#current-openings`;
+}
+
 export default function JobLandingContent({ config, jobs, lastChecked }: Props) {
+  const { user } = useUser();
+  const jobSearchHref = user ? memberJobsHref(config) : '/signup';
+  const memberButtonLabel = config.filters ? 'See matching jobs' : 'Browse all jobs';
+
   return (
     <Container maxW="7xl" py={{ base: 8, md: 12 }}>
       <VStack spacing={{ base: 10, md: 14 }} align="stretch">
@@ -81,12 +93,12 @@ export default function JobLandingContent({ config, jobs, lastChecked }: Props) 
                 <Button
                   as={NextLink}
                   prefetch={false}
-                  href="/signup"
+                  href={jobSearchHref}
                   colorScheme={BRAND_PRIMARY_COLOR_SCHEME}
-                  leftIcon={<FaLock />}
+                  leftIcon={user ? undefined : <FaLock />}
                   flexShrink={0}
                 >
-                  Unlock all jobs
+                  {user ? memberButtonLabel : 'Unlock all jobs'}
                 </Button>
               </Flex>
 
@@ -283,7 +295,7 @@ export default function JobLandingContent({ config, jobs, lastChecked }: Props) 
             Browse curated openings across analytics, data, technology, performance, operations, marketing, and sports business.
           </Text>
           <HStack justify="center" spacing={4} flexWrap="wrap">
-            <Button as={NextLink} href="/signup" colorScheme={BRAND_PRIMARY_COLOR_SCHEME} rightIcon={<FaExternalLinkAlt />}>
+            <Button as={NextLink} href={jobSearchHref} colorScheme={BRAND_PRIMARY_COLOR_SCHEME} rightIcon={<FaExternalLinkAlt />}>
               Start your search
             </Button>
             <Button as={NextLink} href="/#current-openings" variant="outline" colorScheme={BRAND_SECONDARY_COLOR_SCHEME}>
