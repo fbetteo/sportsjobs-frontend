@@ -33,6 +33,7 @@ import {
 import { FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import { BRAND_PRIMARY_COLOR_SCHEME, BRAND_SECONDARY, BRAND_SECONDARY_COLOR_SCHEME, BRAND_SECONDARY_LIGHT } from '@/lib/uiTokens';
 import NextLink from 'next/link';
+import { useUser } from '@auth0/nextjs-auth0/client';
 import NewsletterSignupForm from './NewsletterSignupForm';
 import type { AnalyticsSearchJob, InventorySummary } from '@/lib/teamworkOnlineAlternativeContent';
 import { getAnalyticsFocus, teamworkOnlineFaqItems } from '@/lib/teamworkOnlineAlternativeContent';
@@ -148,6 +149,10 @@ export default function TeamworkOnlineAlternativeContent({
     sampleSize,
     lastChecked,
 }: Props) {
+    const { user } = useUser();
+    // Members already have access: send them to the full job list instead of signup.
+    const jobSearchHref = user ? '/#current-openings' : '/signup';
+
     return (
         <Container maxW="7xl" py={{ base: 8, md: 12 }}>
             <VStack spacing={{ base: 10, md: 14 }} align="stretch">
@@ -199,8 +204,8 @@ export default function TeamworkOnlineAlternativeContent({
                                         The inventory snapshot below is based on the most recent {sampleSize} jobs checked on {lastChecked}.
                                     </Text>
                                 </Box>
-                                <Button as={NextLink} href="/signup" colorScheme={BRAND_PRIMARY_COLOR_SCHEME} leftIcon={<FaLock />} flexShrink={0}>
-                                    Unlock full access
+                                <Button as={NextLink} href={jobSearchHref} colorScheme={BRAND_PRIMARY_COLOR_SCHEME} leftIcon={user ? undefined : <FaLock />} flexShrink={0}>
+                                    {user ? 'Browse all jobs' : 'Unlock full access'}
                                 </Button>
                             </Flex>
 
@@ -487,7 +492,7 @@ export default function TeamworkOnlineAlternativeContent({
                         TeamWork Online is worth knowing if you want broad sports careers. If you want a faster route to sports analytics, remote jobs, internships, business intelligence, performance analyst, or data scientist openings, a more focused search will usually save time.
                     </Text>
                     <HStack justify="center" spacing={4} flexWrap="wrap">
-                        <Button as={NextLink} href="/signup" colorScheme={BRAND_PRIMARY_COLOR_SCHEME} rightIcon={<FaExternalLinkAlt />}>
+                        <Button as={NextLink} href={jobSearchHref} colorScheme={BRAND_PRIMARY_COLOR_SCHEME} rightIcon={<FaExternalLinkAlt />}>
                             Start analytics job search
                         </Button>
                         <Button as={NextLink} href="/" variant="outline" colorScheme={BRAND_SECONDARY_COLOR_SCHEME}>

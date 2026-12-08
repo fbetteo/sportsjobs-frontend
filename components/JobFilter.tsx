@@ -1,5 +1,5 @@
 import { UserProfile } from '@auth0/nextjs-auth0/client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Flex, Select } from '@chakra-ui/react';
 import { parse } from 'date-fns';
 // components/JobFilter.tsx
@@ -55,6 +55,23 @@ const JobFilter: React.FC<JobFilterProps> = ({ onFilterChange, user }) => {
     const [sport, setSport] = useState('');
     const [job_area, setJobArea] = useState('');
     const [options, setOptions] = useState<{ countries: string[]; remotes: string[]; seniorities: string[]; industries: string[]; sports: string[]; job_areas: string[] }>({ countries: [], remotes: [], seniorities: [], industries: [], sports: [], job_areas: [] });
+
+    // Landing pages link members here with filters in the URL, e.g. /?seniority=Internship.
+    // Filtering is a member feature, so anonymous visitors ignore the URL. The user loads
+    // after mount, so apply once when it arrives. window.location avoids the Suspense
+    // boundary useSearchParams needs.
+    const appliedUrlFilters = useRef(false);
+    useEffect(() => {
+        if (!user || appliedUrlFilters.current) return;
+        appliedUrlFilters.current = true;
+        const params = new URLSearchParams(window.location.search);
+        setCountry(params.get('country') ?? '');
+        setSeniority(params.get('seniority') ?? '');
+        setRemote(params.get('remote') ?? '');
+        setIndustry(params.get('industry') ?? '');
+        setSport(params.get('sport') ?? '');
+        setJobArea(params.get('job_area') ?? '');
+    }, [user]);
 
     useEffect(() => {
         const getOptions = async () => {

@@ -26,6 +26,7 @@ import {
 import { FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import { BRAND_PRIMARY_COLOR_SCHEME, BRAND_SECONDARY, BRAND_SECONDARY_COLOR_SCHEME, BRAND_SECONDARY_LIGHT } from '@/lib/uiTokens';
 import NextLink from 'next/link';
+import { useUser } from '@auth0/nextjs-auth0/client';
 import NewsletterSignupForm from './NewsletterSignupForm';
 import { internshipFaqItems } from '@/lib/sportsAnalyticsInternshipsContent';
 import { getJobLogoSrc, isDefaultJobLogo } from '@/lib/jobLogo';
@@ -130,6 +131,9 @@ function getAnalyticsNote(job: InternshipJob) {
 
 export default function SportsAnalyticsInternshipsContent({ initialJobs, lastChecked }: Props) {
     const latestJobs = initialJobs.slice(0, 10);
+    const { user } = useUser();
+    // Members already have access: send them to the full list with the internship filter set.
+    const internshipSearchHref = user ? '/?seniority=Internship#current-openings' : '/signup';
 
     return (
         <Container maxW="7xl" py={{ base: 8, md: 12 }}>
@@ -171,12 +175,12 @@ export default function SportsAnalyticsInternshipsContent({ initialJobs, lastChe
                                 <Button
                                     as={NextLink}
                                     prefetch={false}
-                                    href="/signup"
+                                    href={internshipSearchHref}
                                     colorScheme={BRAND_PRIMARY_COLOR_SCHEME}
-                                    leftIcon={<FaLock />}
+                                    leftIcon={user ? undefined : <FaLock />}
                                     flexShrink={0}
                                 >
-                                    Unlock all jobs
+                                    {user ? 'See all internships' : 'Unlock all jobs'}
                                 </Button>
                             </Flex>
 
@@ -404,7 +408,7 @@ export default function SportsAnalyticsInternshipsContent({ initialJobs, lastChe
                         through generic sports internships and more time applying to analytics-relevant roles.
                     </Text>
                     <HStack justify="center" spacing={4} flexWrap="wrap">
-                        <Button as={NextLink} href="/signup" colorScheme={BRAND_PRIMARY_COLOR_SCHEME} rightIcon={<FaExternalLinkAlt />}>
+                        <Button as={NextLink} href={internshipSearchHref} colorScheme={BRAND_PRIMARY_COLOR_SCHEME} rightIcon={<FaExternalLinkAlt />}>
                             Start internship search
                         </Button>
                         <Button as={NextLink} href="/#current-openings" variant="outline" colorScheme={BRAND_SECONDARY_COLOR_SCHEME}>
