@@ -170,12 +170,13 @@ export default function HomeContent({ initialJobs = [], initialFeaturedJobs = []
                 }
             }
 
-            // Restore scroll position after jobs are loaded
+            // Restore scroll position after jobs are loaded, unless the link targets an
+            // anchor (e.g. /#current-openings from landing pages): that wins over the saved spot.
             const savedPosition = sessionStorage.getItem('scrollPosition');
-            if (savedPosition) {
+            sessionStorage.removeItem('scrollPosition');
+            if (savedPosition && !window.location.hash) {
                 setTimeout(() => {
                     window.scrollTo(0, parseInt(savedPosition));
-                    sessionStorage.removeItem('scrollPosition');
                 }, 100);
             }
         } catch (error) {
