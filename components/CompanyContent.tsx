@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import NextLink from 'next/link';
 import {
     Box,
     Button,
@@ -8,6 +9,7 @@ import {
     Flex,
     Heading,
     HStack,
+    Link,
     Text,
     VStack
 } from '@chakra-ui/react';
@@ -29,16 +31,23 @@ interface Job {
     company: string;
 }
 
+interface SportJobs {
+    label: string;
+    jobs: Job[];
+    landingPage: { slug: string; title: string } | null;
+}
+
 interface CompanyContentProps {
     companyName: string;
     companyFilter: string;
     initialJobs: Job[];
     initialFeaturedJobs: Job[];
+    sportJobs: SportJobs | null;
 }
 
 const SIGNED_IN_JOB_LIMIT = 250;
 
-export default function CompanyContent({ companyName, companyFilter, initialJobs, initialFeaturedJobs }: CompanyContentProps) {
+export default function CompanyContent({ companyName, companyFilter, initialJobs, initialFeaturedJobs, sportJobs }: CompanyContentProps) {
     const [jobs, setJobs] = useState<Job[]>(initialJobs);
     const [featuredJobs, setFeaturedJobs] = useState<Job[]>(initialFeaturedJobs);
     const { user } = useUser();
@@ -74,7 +83,9 @@ export default function CompanyContent({ companyName, companyFilter, initialJobs
                         {companyName} Jobs &amp; Careers
                     </Heading>
                     <Text fontSize="md" textAlign="center">
-                        {jobs.length > 0
+                        {sportJobs
+                            ? `${companyName} has ${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'} listed right now. Below ${jobs.length === 1 ? 'it' : 'them'}, see the latest ${sportJobs.label} jobs at other organizations.`
+                            : jobs.length > 0
                             ? `Browse ${jobs.length} recent ${companyName} job openings and internships in analytics, data, engineering, operations, and marketing.`
                             : `No ${companyName} openings are listed right now. New sports jobs are added daily, so set up an alert or browse similar roles below.`}
                     </Text>
@@ -115,6 +126,21 @@ export default function CompanyContent({ companyName, companyFilter, initialJobs
                         </Box>
                         <JobListFeatured jobs={featuredJobs} />
                         <JobList jobs={jobs} user={user} free_job_limit={100} scrollToPricing={scrollToPricing} />
+                        {sportJobs && (
+                            <Box mt={10}>
+                                <Heading as="h2" size="lg" mb={4}>
+                                    More {sportJobs.label} jobs
+                                </Heading>
+                                <JobList jobs={sportJobs.jobs} user={user} free_job_limit={100} scrollToPricing={scrollToPricing} />
+                                {sportJobs.landingPage && (
+                                    <Text mt={4}>
+                                        <Link as={NextLink} href={`/${sportJobs.landingPage.slug}`} fontWeight="semibold">
+                                            See all {sportJobs.landingPage.title}
+                                        </Link>
+                                    </Text>
+                                )}
+                            </Box>
+                        )}
                         <div ref={pricingSectionRef}>
                             <MixedPricingCard />
                         </div>
