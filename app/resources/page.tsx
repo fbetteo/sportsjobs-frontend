@@ -18,6 +18,7 @@ import {
 } from '@chakra-ui/react';
 import { FaBook, FaBriefcase, FaExternalLinkAlt, FaLock, FaTools, FaYoutube } from 'react-icons/fa';
 import { BRAND_PRIMARY_COLOR_SCHEME, BRAND_PRIMARY_LIGHT, BRAND_PRIMARY_SURFACE, BRAND_SECONDARY_COLOR_SCHEME, BRAND_SECONDARY_LIGHT, BRAND_SECONDARY_SURFACE } from '@/lib/uiTokens';
+import PodcastSection from '@/components/PodcastSection';
 import { useUser } from '@auth0/nextjs-auth0/client';
 // Toggle this to enable/disable the exclusive discount paywall in ResourceCard
 const SHOW_RESOURCE_PAYWALL = false; // set to false to turn off paywall site-wide
@@ -267,6 +268,8 @@ Through the Lens of Sports"
                         /> */}
                     </Grid>
                 </Box>
+
+                <PodcastSection />
 
                 {/* Video Content Section */}
                 <Box w="full">
