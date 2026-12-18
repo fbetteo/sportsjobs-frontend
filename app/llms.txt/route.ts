@@ -48,7 +48,7 @@ Finding sports analytics jobs, data science positions in sports, or software eng
 - [Home - Browse All Sports Jobs](https://www.sportsjobs.online): 300+ sports analytics and data science job listings with advanced filters
 - [Sign Up - Unlock All Jobs](https://www.sportsjobs.online/signup): Premium access to full job database, alerts, and career resources
 - [Blog - Sports Analytics Career Tips](https://www.sportsjobs.online/blog): How to break into sports analytics, interview tips, industry insights
-- [Resources - Free Tools](https://www.sportsjobs.online/resources): Books, datasets, learning resources for sports analytics careers
+- [Resources - Free Tools](https://www.sportsjobs.online/resources): Books, datasets, podcasts, learning resources for sports analytics careers
 - [Companies Hiring](https://www.sportsjobs.online/company-jobs): Browse jobs by top employers (teams, betting companies, tech startups)
 
 ## Common Job Seeker Questions
