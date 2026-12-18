@@ -18,7 +18,6 @@ import {
 } from '@chakra-ui/react';
 import { FaBook, FaBriefcase, FaExternalLinkAlt, FaLock, FaTools, FaYoutube } from 'react-icons/fa';
 import { BRAND_PRIMARY_COLOR_SCHEME, BRAND_PRIMARY_LIGHT, BRAND_PRIMARY_SURFACE, BRAND_SECONDARY_COLOR_SCHEME, BRAND_SECONDARY_LIGHT, BRAND_SECONDARY_SURFACE } from '@/lib/uiTokens';
-import PodcastSection from '@/components/PodcastSection';
 import { useUser } from '@auth0/nextjs-auth0/client';
 // Toggle this to enable/disable the exclusive discount paywall in ResourceCard
 const SHOW_RESOURCE_PAYWALL = false; // set to false to turn off paywall site-wide
@@ -34,7 +33,8 @@ const ResourceCard = ({
     isAuthenticated,
     hideTypeBadge = false,
     isFeatured = false,
-    logoSrc
+    logoSrc,
+    recommendedEpisode
 }: {
     title: string;
     description: string;
@@ -47,6 +47,7 @@ const ResourceCard = ({
     hideTypeBadge?: boolean;
     isFeatured?: boolean;
     logoSrc?: string;
+    recommendedEpisode?: { title: string; url: string };
 }) => {
     const getIcon = () => {
         switch (type) {
@@ -90,7 +91,7 @@ const ResourceCard = ({
                 </Badge>
             )}
             <CardBody>
-                <VStack align="start" spacing={3}>
+                <VStack align="start" spacing={3} h="full">
                     <HStack wrap="wrap">
                         {!hideTypeBadge && (
                             <>
@@ -148,6 +149,15 @@ const ResourceCard = ({
                     )}
                     <Text color="gray.300" fontSize="sm">{description}</Text>
 
+                    {recommendedEpisode && (
+                        <Text color="gray.300" fontSize="sm">
+                            Start with:{' '}
+                            <Link href={recommendedEpisode.url} isExternal color="white" textDecoration="underline">
+                                {recommendedEpisode.title}
+                            </Link>
+                        </Text>
+                    )}
+
                     {promoCode && (!SHOW_RESOURCE_PAYWALL || isAuthenticated) && (
                         <Text fontSize="xs" color={BRAND_SECONDARY_LIGHT} fontWeight="semibold">
                             🎯 Use code &quot;{promoCode}&quot; for {discount} off - Exclusive for SportsJobs users!
@@ -165,6 +175,7 @@ const ResourceCard = ({
                         href={url}
                         isExternal={isExternalUrl}
                         size="sm"
+                        mt="auto"
                         colorScheme={BRAND_PRIMARY_COLOR_SCHEME}
                         rightIcon={isExternalUrl ? <FaExternalLinkAlt /> : undefined}
                         _hover={{ textDecoration: 'none' }}
@@ -269,8 +280,6 @@ Through the Lens of Sports"
                     </Grid>
                 </Box>
 
-                <PodcastSection />
-
                 {/* Video Content Section */}
                 <Box w="full">
                     <Heading size="lg" mb={6} color="white">🎥 Video Content</Heading>
@@ -293,10 +302,10 @@ Through the Lens of Sports"
                     </Grid>
                 </Box>
 
-                {/* Tools Section */}
+                {/* Tools Section: hidden until it has cards
                 <Box w="full">
                     <Heading size="lg" mb={6} color="white">🛠️ Tools & Resources</Heading>
-                    {/* <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }} gap={6}>
+                    <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }} gap={6}>
                         <ResourceCard
                             title="Sports Data APIs"
                             description="Free and paid APIs for accessing sports statistics and real-time data."
@@ -343,8 +352,8 @@ Through the Lens of Sports"
                             discount="30% off"
                             isAuthenticated={isAuthenticated}
                         />
-                    </Grid> */}
-                </Box>
+                    </Grid>
+                </Box> */}
 
                 {/* Career Guides Section */}
                 <Box w="full">
@@ -422,6 +431,73 @@ Through the Lens of Sports"
                             url="/resources/books"
                             type="guide"
                             isAuthenticated={isAuthenticated}
+                        />
+                    </Grid>
+                </Box>
+
+                {/* Podcasts Section. Pick episodes that stay useful, not the latest, so this needs no syncing. */}
+                <Box w="full" id="podcasts" scrollMarginTop="96px">
+                    <Heading size="lg" mb={6} color="white">🎙️ Podcasts</Heading>
+                    <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }} gap={6}>
+                        <ResourceCard
+                            title="Learning Bayesian Statistics"
+                            description="Alexandre Andorra's statistics show keeps coming back to sports, with analysts from baseball, soccer, and the NFL."
+                            url="https://open.spotify.com/show/7HYN0pLjob4d8RiwKTvLUa"
+                            type="guide"
+                            isAuthenticated={isAuthenticated}
+                            hideTypeBadge={true}
+                            logoSrc="/podcasts/learning-bayesian-statistics.jpg"
+                            recommendedEpisode={{ title: "NFL Analytics, with Ron Yurko", url: "https://www.youtube.com/watch?v=8uqiwYL0zz0" }}
+                        />
+                        <ResourceCard
+                            title="The Executive Locker Room"
+                            description="People building careers in sports explain how they got in, setbacks included. By Sport Business Alliance."
+                            url="https://open.spotify.com/show/4BTr5Oc3trNEcFrNBIEnxK"
+                            type="guide"
+                            isAuthenticated={isAuthenticated}
+                            hideTypeBadge={true}
+                            logoSrc="/podcasts/executive-locker-room.jpg"
+                            recommendedEpisode={{ title: "Breaking into Sports Management", url: "https://www.youtube.com/watch?v=BWSC36hRgSI" }}
+                        />
+                        <ResourceCard
+                            title="Wharton Moneyball"
+                            description="Four Wharton professors go through the numbers behind the sports news, with guests from teams and media."
+                            url="https://podcasts.apple.com/us/podcast/wharton-moneyball/id1159695411"
+                            type="guide"
+                            isAuthenticated={isAuthenticated}
+                            hideTypeBadge={true}
+                            logoSrc="/podcasts/wharton-moneyball.jpg"
+                            recommendedEpisode={{ title: "What Baseball Data Still Can't See", url: "https://www.youtube.com/watch?v=VE_LazcVhvI" }}
+                        />
+                        <ResourceCard
+                            title="Bet The Process"
+                            description="Jeff Ma and Rufus Peabody talk sports betting as a modeling problem, useful if you want to work on that side."
+                            url="https://podcasts.apple.com/us/podcast/bet-the-process/id1291010585"
+                            type="guide"
+                            isAuthenticated={isAuthenticated}
+                            hideTypeBadge={true}
+                            logoSrc="/podcasts/bet-the-process.jpg"
+                            recommendedEpisode={{ title: "Ron Yurko on Teaching Betting", url: "https://www.youtube.com/watch?v=NC-OxOyz4gk" }}
+                        />
+                        <ResourceCard
+                            title="The Double Pivot"
+                            description="Michael Caley and Mike Goodman use expected goals and other stats to explain what is happening in soccer."
+                            url="https://podcasts.apple.com/us/podcast/id1121866859"
+                            type="guide"
+                            isAuthenticated={isAuthenticated}
+                            hideTypeBadge={true}
+                            logoSrc="/podcasts/the-double-pivot.jpg"
+                            recommendedEpisode={{ title: "How to Watch Soccer Like a Nerd", url: "https://www.expectinggoals.com/p/how-to-watch-soccer-like-a-nerd-d2d" }}
+                        />
+                        <ResourceCard
+                            title="MIT Sloan Sports Analytics"
+                            description="Panels from the MIT Sloan Sports Analytics Conference, with people from teams, leagues, and research."
+                            url="https://podcasts.apple.com/us/podcast/ssac/id1477247777"
+                            type="guide"
+                            isAuthenticated={isAuthenticated}
+                            hideTypeBadge={true}
+                            logoSrc="/podcasts/mit-sloan-ssac.jpg"
+                            recommendedEpisode={{ title: "The Reality of Working in Sports", url: "https://www.youtube.com/watch?v=2iDHxF4ajQc" }}
                         />
                     </Grid>
                 </Box>
@@ -528,7 +604,7 @@ Through the Lens of Sports"
                         borderColor={BRAND_PRIMARY_LIGHT}
                     >
                         <Heading size="lg" mb={4} color="white">
-                            � Unlock Exclusive Promo Codes
+                            🔓 Unlock Exclusive Promo Codes
                         </Heading>
                         <Text color="gray.300" mb={4} fontSize="lg">
                             Get access to all the jobs and to exclusive discount codes that save you more than your subscription costs!
@@ -536,7 +612,7 @@ Through the Lens of Sports"
                         </Text>
                         <VStack spacing={2} mb={6}>
                             <Text color={BRAND_PRIMARY_LIGHT} fontSize="md" fontWeight="semibold">
-                                � Hidden discount codes on premium courses and tools
+                                🏷️ Hidden discount codes on premium courses and tools
                             </Text>
                             <Text color={BRAND_PRIMARY_LIGHT} fontSize="md" fontWeight="semibold">
                                 💰 Save 10-30% on the resources you see above
