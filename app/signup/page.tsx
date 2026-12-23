@@ -40,10 +40,9 @@ import { useToast } from '@chakra-ui/react';
 import TestimonialsMarqueeFromDB from '../../components/TestimonialsMarqueeFromDB';
 import { trackAnalyticsEvent } from '@/lib/analyticsClient';
 import { getJobLogoSrc, isDefaultJobLogo } from '@/lib/jobLogo';
+import { DEFAULT_SIGNUP_PROMO, getDiscountedPriceValue, resolveSignupPromo, type SignupPromo } from '@/lib/signupPromos';
 
 const STORAGE_KEY = 'sportsjobs_signup_funnel';
-const PROMO_CODE = 'SPORTS25';
-const PROMO_DISCOUNT = '25%';
 
 const sportsOptions = [
   { value: 'football', label: 'Football', jobSport: 'Football - NFL' },
@@ -314,6 +313,7 @@ export default function SignupPage() {
   const [isAcknowledging, setIsAcknowledging] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState('');
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>('yearly_subscription');
+  const [promo, setPromo] = useState<SignupPromo>(DEFAULT_SIGNUP_PROMO);
   const [hasLoadedFunnel, setHasLoadedFunnel] = useState(false);
   const [signupFunnelId, setSignupFunnelId] = useState('');
   const [wasFunnelRestored, setWasFunnelRestored] = useState(false);
@@ -349,6 +349,7 @@ export default function SignupPage() {
     setStep(getStepFromUrl());
     const routedPlanId = normalizePlanId(new URLSearchParams(window.location.search).get('plan'));
     if (routedPlanId) setSelectedPlanId(routedPlanId);
+    setPromo(resolveSignupPromo(new URLSearchParams(window.location.search).get('coupon')));
 
     const handlePopState = () => {
       setStep(getStepFromUrl());
@@ -590,6 +591,7 @@ export default function SignupPage() {
           signupFunnelId: currentSignupFunnelId,
           contactName: contact.name,
           contactEmail: contact.email,
+          coupon: promo.code,
           referral: typeof window !== 'undefined' ? (window as any).promotekit_referral || null : null,
         }),
       });
@@ -602,18 +604,18 @@ export default function SignupPage() {
       if (data.url) {
         const checkoutValue = typeof data.checkout?.value === 'number'
           ? data.checkout.value
-          : getDiscountedPriceValue(plan.priceValue);
+          : getDiscountedPriceValue(plan.priceValue, promo);
         trackAnalyticsEvent('begin_checkout', {
           signup_funnel_id: currentSignupFunnelId,
           currency: data.checkout?.currency || 'USD',
           value: checkoutValue,
-          coupon: PROMO_CODE,
+          coupon: promo.code,
           items: [{
             item_id: plan.id,
             item_name: plan.name,
             price: checkoutValue,
             quantity: 1,
-            coupon: PROMO_CODE,
+            coupon: promo.code,
           }],
         });
         window.location.href = data.url;
@@ -647,9 +649,9 @@ export default function SignupPage() {
     trackAnalyticsEvent('plan_selected', {
       signup_funnel_id: signupFunnelId,
       selected_plan: plan.id,
-      value: getDiscountedPriceValue(plan.priceValue),
+      value: getDiscountedPriceValue(plan.priceValue, promo),
       currency: 'USD',
-      coupon: PROMO_CODE,
+      coupon: promo.code,
     });
   };
 
@@ -936,11 +938,11 @@ export default function SignupPage() {
                     ]}
                   />
                 </VStack>
-                <PromoTicket />
+                <PromoTicket promo={promo} />
                 <Box textAlign="center">
                   <Heading size="2xl" mb={4}>Choose your plan</Heading>
                   <Text color="gray.300" fontSize="lg" maxW="620px" mx="auto">
-                    Your profile is ready. Pick the access that fits your search and claim the current {PROMO_DISCOUNT} offer while it is available. {PROMO_CODE} is applied automatically.
+                    Your profile is ready. Pick the access that fits your search and claim the current {promo.percentOff}% offer while it is available. {promo.code} is applied automatically.
                   </Text>
                 </Box>
                 <VStack align="stretch" spacing={4} w="full" maxW="640px">
@@ -948,6 +950,7 @@ export default function SignupPage() {
                     <PlanSelectionRow
                       key={plan.name}
                       plan={plan}
+                      promo={promo}
                       isSelected={selectedPlan.name === plan.name}
                       onSelect={() => handlePlanSelect(plan)}
                     />
@@ -963,7 +966,7 @@ export default function SignupPage() {
                   onClick={() => handleCheckout(selectedPlan)}
                   isLoading={checkoutPlan === selectedPlan.name}
                 >
-                  Claim {PROMO_DISCOUNT} off & access all jobs
+                  Claim {promo.percentOff}% off & access all jobs
                 </Button>
                 <Badge bg="gray.800" color="white" px={4} py={2} borderRadius="full">
                   <Icon as={FaCheckCircle} mr={2} />
@@ -971,7 +974,7 @@ export default function SignupPage() {
                 </Badge>
               </VStack>
 
-              <ProofCard />
+              <ProofCard promo={promo} />
 
               <Box>
                 <Heading size="xl" mb={5} textAlign="center">Job seekers use SportsJobs to save time</Heading>
@@ -983,7 +986,7 @@ export default function SignupPage() {
               <VStack align="center" spacing={4} bg="gray.800" borderWidth="1px" borderColor="gray.700" borderRadius="md" p={{ base: 5, md: 8 }}>
                 <Heading size="xl" textAlign="center">The right sports role is easier to find with a sharper board</Heading>
                 <Text color="gray.300" textAlign="center" maxW="640px">
-                  Fresh roles can close quickly. Unlock the curated board while the current {PROMO_DISCOUNT} offer is available.
+                  Fresh roles can close quickly. Unlock the curated board while the current {promo.percentOff}% offer is available.
                 </Text>
                 <Button
                   size="lg"
@@ -992,7 +995,7 @@ export default function SignupPage() {
                   onClick={() => handleCheckout(selectedPlan)}
                   isLoading={checkoutPlan === selectedPlan.name}
                 >
-                  Get the current {PROMO_DISCOUNT} offer
+                  Get the current {promo.percentOff}% offer
                 </Button>
               </VStack>
 
@@ -1118,25 +1121,21 @@ function StepActions({
   );
 }
 
-function getDiscountedPriceValue(priceValue: number) {
-  return Math.round(priceValue * 0.75 * 100) / 100;
+function formatDiscountedPrice(priceValue: number, promo: SignupPromo) {
+  return `$${getDiscountedPriceValue(priceValue, promo).toFixed(2).replace(/\.00$/, '')}`;
 }
 
-function formatDiscountedPrice(priceValue: number) {
-  return `$${getDiscountedPriceValue(priceValue).toFixed(2).replace(/\.00$/, '')}`;
-}
-
-function PromoTicket() {
+function PromoTicket({ promo }: { promo: SignupPromo }) {
   return (
     <Box w="full" maxW="640px" borderRadius="md" overflow="hidden" bg={SIGNUP_ACCENT_SURFACE} borderWidth="1px" borderColor={SIGNUP_ACCENT_PROGRESS}>
       <Box bg={SIGNUP_ACCENT_PROGRESS} color="gray.950" textAlign="center" py={4} fontWeight="bold">
-        Current offer: {PROMO_DISCOUNT} off
+        Current offer: {promo.percentOff}% off
       </Box>
       <Box borderTopWidth="2px" borderTopStyle="dashed" borderTopColor="gray.900" p={5}>
         <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3}>
           <HStack bg="white" color="gray.900" borderRadius="md" p={4} spacing={3}>
             <Icon as={FaCheckCircle} color={BRAND_PRIMARY} />
-            <Text fontWeight="bold">{PROMO_CODE}</Text>
+            <Text fontWeight="bold">{promo.code}</Text>
           </HStack>
           <Box bg="white" color="gray.900" borderRadius="md" p={4} textAlign="center">
             <Text fontSize="lg" fontWeight="bold" lineHeight="1.2">Automatically applied</Text>
@@ -1223,14 +1222,16 @@ function BenefitBullet({ icon, text }: { icon: ElementType; text: string }) {
 
 function PlanSelectionRow({
   plan,
+  promo,
   isSelected,
   onSelect,
 }: {
   plan: typeof planOptions[number];
+  promo: SignupPromo;
   isSelected: boolean;
   onSelect: () => void;
 }) {
-  const discountedPrice = formatDiscountedPrice(plan.priceValue);
+  const discountedPrice = formatDiscountedPrice(plan.priceValue, promo);
   const periodLabel = plan.name === 'Lifetime' ? 'one time' : plan.name === 'Yearly' ? 'per year' : 'per month';
 
   return (
@@ -1267,7 +1268,7 @@ function PlanSelectionRow({
             <HStack spacing={2} flexWrap="wrap">
               <Text color="gray.400" as="s" fontSize="sm">{plan.price}</Text>
               <Text color="white" fontWeight="bold">{discountedPrice}/{periodLabel}</Text>
-              <Badge colorScheme={SIGNUP_ACCENT_COLOR_SCHEME}>{PROMO_DISCOUNT} off</Badge>
+              <Badge colorScheme={SIGNUP_ACCENT_COLOR_SCHEME}>{promo.percentOff}% off</Badge>
             </HStack>
           </Box>
         </HStack>
@@ -1280,7 +1281,7 @@ function PlanSelectionRow({
   );
 }
 
-function ProofCard() {
+function ProofCard({ promo }: { promo: SignupPromo }) {
   return (
     <Box
       borderWidth="1px"
@@ -1305,8 +1306,8 @@ function ProofCard() {
           <Text color="gray.300" fontSize="sm">sports-focused board</Text>
         </Box>
         <Box>
-          <Text color={SIGNUP_ACCENT_PROGRESS} fontSize="3xl" fontWeight="bold">25%</Text>
-          <Text color="gray.300" fontSize="sm">off with {PROMO_CODE}</Text>
+          <Text color={SIGNUP_ACCENT_PROGRESS} fontSize="3xl" fontWeight="bold">{promo.percentOff}%</Text>
+          <Text color="gray.300" fontSize="sm">off with {promo.code}</Text>
         </Box>
       </SimpleGrid>
     </Box>

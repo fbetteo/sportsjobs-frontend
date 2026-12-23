@@ -17,7 +17,7 @@
 7. Signup success redirects show the account creation form immediately; `/api/auth/signup` verifies the Stripe session server-side before creating/linking Auth0.
 8. Authenticated success/cancel URLs temporarily return to `/`; legacy unauthenticated checkout still returns to signup success/cancel routes.
 
-Pre-auth signup Checkout Sessions automatically apply `SPORTS25`. `app/api/create-subscription` uses `STRIPE_SIGNUP_PROMOTION_CODE_ID` when configured, otherwise it resolves the active code through Stripe. Checkout creation validates the selected plan against the configured price IDs and returns Stripe's discounted total for `begin_checkout` analytics. Signup cancellation returns to the plans step with the selected plan preserved.
+Pre-auth signup Checkout Sessions automatically apply `SPORTS25`, or the code in `/signup?coupon=CODE` when it is listed in `lib/signupPromos.ts` (currently `NEWSLETTERPROMO`, 33%, used by the newsletter emails). Each `percentOff` there must match the live Stripe coupon, and an allowed code that is not active in Stripe makes checkout return 503. `app/api/create-subscription` uses `STRIPE_SIGNUP_PROMOTION_CODE_ID` when configured, otherwise it resolves the active code through Stripe. Checkout creation validates the selected plan against the configured price IDs and returns Stripe's discounted total for `begin_checkout` analytics. Signup cancellation returns to the plans step with the selected plan preserved.
 
 ## Paid Job Posting Flow
 

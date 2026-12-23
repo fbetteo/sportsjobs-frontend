@@ -95,13 +95,13 @@ const SuccessPageContent = () => {
                     signup_funnel_id: checkout.signupFunnelId,
                     value: checkout.value,
                     currency: checkout.currency,
-                    coupon: 'SPORTS25',
+                    coupon: checkout.coupon,
                     items: [{
                         item_id: checkout.planId,
                         item_name: checkout.planName,
                         price: checkout.value,
                         quantity: 1,
-                        coupon: 'SPORTS25',
+                        coupon: checkout.coupon,
                     }],
                 });
                 window.localStorage.setItem(trackingKey, new Date().toISOString());

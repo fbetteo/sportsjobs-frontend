@@ -6,6 +6,8 @@ const nextConfig = {
         // Old links that Google indexed under /job/[id].
         { source: '/job/:id', destination: '/jobs/:id', permanent: false },
         { source: '/member-plan', destination: '/signup', permanent: true },
+        // Linked from newsletter emails already sent; the ?coupon= query is carried over.
+        { source: '/upgrade', destination: '/signup', permanent: false },
       ];
     },
     async rewrites() {
