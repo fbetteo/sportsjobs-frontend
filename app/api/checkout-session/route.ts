@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
             planName: session.metadata?.planName || 'Subscription',
             signupFunnelId: session.metadata?.signup_funnel_id || '',
             value: typeof session.amount_total === 'number' ? session.amount_total / 100 : 0,
+            coupon: session.metadata?.promotion_code || '',
             currency: session.currency?.toUpperCase() || 'USD',
         });
     } catch (error) {

@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getSession } from '@auth0/nextjs-auth0';
+import { DEFAULT_SIGNUP_PROMO, getDiscountedPriceValue, resolveSignupPromo } from '@/lib/signupPromos';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
     apiVersion: '2024-06-20',
     typescript: true,
 });
-
-const SIGNUP_PROMO_CODE = 'SPORTS25';
 
 type PlanId = 'monthly_subscription' | 'yearly_subscription' | 'lifetime';
 
@@ -54,13 +53,13 @@ function normalizePlanId(value: unknown): PlanId | null {
     return null;
 }
 
-async function getSignupPromotionCodeId() {
+async function getSignupPromotionCodeId(code: string) {
     const configuredPromotionCodeId = process.env.STRIPE_SIGNUP_PROMOTION_CODE_ID?.trim();
-    if (configuredPromotionCodeId) return configuredPromotionCodeId;
+    if (code === DEFAULT_SIGNUP_PROMO.code && configuredPromotionCodeId) return configuredPromotionCodeId;
 
     const promotionCodes = await stripe.promotionCodes.list({
         active: true,
-        code: SIGNUP_PROMO_CODE,
+        code,
         limit: 1,
     });
 
@@ -75,7 +74,7 @@ const getBaseUrl = (req: NextRequest) => {
 
 export async function POST(req: NextRequest) {
     try {
-        const { priceId, referral, planId, planName, signupFunnelId, contactName, contactEmail } = await req.json();
+        const { priceId, referral, planId, planName, signupFunnelId, contactName, contactEmail, coupon } = await req.json();
         const sessionUser = (await getSession())?.user;
 
         const checkoutPlans = getCheckoutPlans();
@@ -104,11 +103,12 @@ export async function POST(req: NextRequest) {
         const normalizedContactEmail = typeof contactEmail === 'string' ? contactEmail.trim().toLowerCase() : '';
         const checkoutEmail = typeof sessionUser?.email === 'string' ? sessionUser.email : normalizedContactEmail;
         const checkoutName = typeof sessionUser?.name === 'string' ? sessionUser.name : normalizedContactName;
-        const signupPromotionCodeId = isAuthenticatedUpgrade ? '' : await getSignupPromotionCodeId();
+        const signupPromo = resolveSignupPromo(coupon);
+        const signupPromotionCodeId = isAuthenticatedUpgrade ? '' : await getSignupPromotionCodeId(signupPromo.code);
 
         if (!isAuthenticatedUpgrade && !signupPromotionCodeId) {
             return NextResponse.json(
-                { error: `${SIGNUP_PROMO_CODE} is not configured in Stripe` },
+                { error: `${signupPromo.code} is not configured in Stripe` },
                 { status: 503 }
             );
         }
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
             cancel_url: new URL(
                 isAuthenticatedUpgrade
                     ? '/?upgrade=canceled'
-                    : `/signup?step=plans&plan=${encodeURIComponent(selectedPlan.id)}&canceled=true`,
+                    : `/signup?step=plans&plan=${encodeURIComponent(selectedPlan.id)}&coupon=${signupPromo.code}&canceled=true`,
                 baseUrl,
             ).toString(),
             customer_email: checkoutEmail || undefined,
@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
                 signup_funnel_id: normalizedSignupFunnelId,
                 source: isAuthenticatedUpgrade ? 'dashboard-upgrade' : 'signup-funnel',
                 promotekit_referral: referral || '',
-                promotion_code: signupPromotionCodeId ? SIGNUP_PROMO_CODE : '',
+                promotion_code: signupPromotionCodeId ? signupPromo.code : '',
             }
         });
 
@@ -162,9 +162,9 @@ export async function POST(req: NextRequest) {
                 planName: selectedPlan.name,
                 value: typeof session.amount_total === 'number'
                     ? session.amount_total / 100
-                    : Math.round(selectedPlan.priceValue * 0.75 * 100) / 100,
+                    : getDiscountedPriceValue(selectedPlan.priceValue, signupPromo),
                 currency: session.currency?.toUpperCase() || 'USD',
-                coupon: signupPromotionCodeId ? SIGNUP_PROMO_CODE : null,
+                coupon: signupPromotionCodeId ? signupPromo.code : null,
             },
         });
     } catch (error) {
