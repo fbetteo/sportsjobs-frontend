@@ -1,7 +1,7 @@
-import JobLandingPage, { getJobLandingMetadata } from '@/components/JobLandingPage';
+import JobLandingPage, { getJobLandingStatsMetadata } from '@/components/JobLandingPage';
 
 export const revalidate = 3600;
-export const metadata = getJobLandingMetadata('remote-sports-jobs');
+export const generateMetadata = () => getJobLandingStatsMetadata('remote-sports-jobs');
 
 export default function Page() {
   return <JobLandingPage slug="remote-sports-jobs" />;

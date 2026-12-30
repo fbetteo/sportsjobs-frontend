@@ -29,6 +29,7 @@ import { useUser } from '@auth0/nextjs-auth0/client';
 import { FaCheckCircle, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import type { JobLandingPageConfig, LandingPageJob } from '@/lib/jobLandingPages';
 import { jobLandingPages } from '@/lib/jobLandingPages';
+import type { LandingPageStats } from '@/lib/landingPageStats';
 import { getJobLogoSrc, isDefaultJobLogo } from '@/lib/jobLogo';
 import {
   BRAND_PRIMARY_COLOR_SCHEME,
@@ -43,6 +44,7 @@ interface Props {
   config: JobLandingPageConfig;
   jobs: LandingPageJob[];
   lastChecked: string;
+  stats?: LandingPageStats;
 }
 
 // Members already have access: send them to the full list with this page's filters set.
@@ -52,7 +54,7 @@ function memberJobsHref(config: JobLandingPageConfig) {
   return `/${query ? `?${query}` : ''}#current-openings`;
 }
 
-export default function JobLandingContent({ config, jobs, lastChecked }: Props) {
+export default function JobLandingContent({ config, jobs, lastChecked, stats }: Props) {
   const { user } = useUser();
   const jobSearchHref = user ? memberJobsHref(config) : '/signup';
   const memberButtonLabel = config.filters ? 'See matching jobs' : 'Browse all jobs';
@@ -70,6 +72,12 @@ export default function JobLandingContent({ config, jobs, lastChecked }: Props) 
           <Text color="gray.300" fontSize={{ base: 'md', md: 'lg' }}>
             {config.intro}
           </Text>
+          {stats && stats.addedLast30Days > 0 && (
+            <Text color="white" fontWeight="semibold" mt={4}>
+              {stats.addedLast30Days} jobs added in the last 30 days.
+              {stats.startingPay && ` US roles that list pay typically start at ${stats.startingPay} a year.`}
+            </Text>
+          )}
         </Box>
 
         <Box as="section" id="current-openings">

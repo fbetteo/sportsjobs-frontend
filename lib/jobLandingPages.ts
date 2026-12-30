@@ -9,6 +9,7 @@ export interface LandingPageJob {
   remote_string?: string;
   days_ago_text?: string;
   logo_permanent_url?: string;
+  start_date?: string;
   sport_list?: string;
   job_area?: string;
 }
@@ -25,6 +26,8 @@ export interface JobLandingPageConfig {
   emptyMessage: string;
   filters?: Record<string, string>;
   matchAny?: string[];
+  // Puts recent-job count and typical starting pay in the metadata and page intro.
+  showMarketStats?: boolean;
   roleGroups: Array<{ title: string; text: string }>;
   skills: string[];
   searchAdvice: string;
@@ -100,6 +103,7 @@ const configs: JobLandingPageConfig[] = [
     jobsHeading: 'Latest Sports Data Analyst Jobs',
     emptyMessage: 'No closely matching analyst openings are visible right now. Browse the main job board for adjacent data science, business intelligence, and engineering roles.',
     matchAny: ['data analyst', 'analytics analyst', 'sports analyst', 'business intelligence', 'data scientist', 'quantitative analyst', 'insights analyst', 'analytics'],
+    showMarketStats: true,
     roleGroups: [
       { title: 'Performance Analytics', text: 'Analysts support coaching, scouting, player development, medical, and performance teams with game and athlete data.' },
       { title: 'Business Intelligence', text: 'Commercial analysts work on ticketing, pricing, CRM, sponsorships, finance, and fan behavior.' },
@@ -153,6 +157,7 @@ const configs: JobLandingPageConfig[] = [
     jobsHeading: 'Latest Remote Sports Jobs',
     emptyMessage: 'No roles explicitly marked remote are visible right now. Hybrid and location-flexible openings may still be available on the main job board.',
     filters: { remote: 'Remote' },
+    showMarketStats: true,
     roleGroups: [
       { title: 'Data and Software', text: 'Engineering, data science, analytics, product, and technical-support teams are often able to work across locations.' },
       { title: 'Betting and Trading', text: 'Sportsbooks and data companies may hire remote traders, quantitative analysts, risk staff, and operations specialists.' },
@@ -361,9 +366,9 @@ export const jobLandingPages = Object.fromEntries(
 export const jobLandingPageSlugs = configs.map((config) => config.slug);
 
 export function filterLandingPageJobs(config: JobLandingPageConfig, jobs: LandingPageJob[]) {
-  if (!config.matchAny?.length) return jobs.slice(0, 10);
+  if (!config.matchAny?.length) return jobs;
 
-  const matches = jobs.filter((job) => {
+  return jobs.filter((job) => {
     const text = [job.title, job.company, job.sport_list, job.job_area, job.seniority]
       .filter(Boolean)
       .join(' ')
@@ -371,6 +376,4 @@ export function filterLandingPageJobs(config: JobLandingPageConfig, jobs: Landin
 
     return config.matchAny!.some((term) => text.includes(term));
   });
-
-  return matches.slice(0, 10);
 }
