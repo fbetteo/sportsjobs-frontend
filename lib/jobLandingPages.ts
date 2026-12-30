@@ -26,6 +26,8 @@ export interface JobLandingPageConfig {
   emptyMessage: string;
   filters?: Record<string, string>;
   matchAny?: string[];
+  // Match the title only. The scraper's default job_area is "Analytics", so matching it lets in any role.
+  matchTitleOnly?: boolean;
   // Puts recent-job count and typical starting pay in the metadata and page intro.
   showMarketStats?: boolean;
   roleGroups: Array<{ title: string; text: string }>;
@@ -103,6 +105,7 @@ const configs: JobLandingPageConfig[] = [
     jobsHeading: 'Latest Sports Data Analyst Jobs',
     emptyMessage: 'No closely matching analyst openings are visible right now. Browse the main job board for adjacent data science, business intelligence, and engineering roles.',
     matchAny: ['data analyst', 'analytics analyst', 'sports analyst', 'business intelligence', 'data scientist', 'quantitative analyst', 'insights analyst', 'analytics'],
+    matchTitleOnly: true,
     showMarketStats: true,
     roleGroups: [
       { title: 'Performance Analytics', text: 'Analysts support coaching, scouting, player development, medical, and performance teams with game and athlete data.' },
@@ -369,7 +372,10 @@ export function filterLandingPageJobs(config: JobLandingPageConfig, jobs: Landin
   if (!config.matchAny?.length) return jobs;
 
   return jobs.filter((job) => {
-    const text = [job.title, job.company, job.sport_list, job.job_area, job.seniority]
+    const fields = config.matchTitleOnly
+      ? [job.title]
+      : [job.title, job.company, job.sport_list, job.job_area, job.seniority];
+    const text = fields
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
