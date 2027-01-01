@@ -5,9 +5,13 @@ export const fetchBlogPostDetails = async (id: string) => {
     ? 'https://www.sportsjobs.online' 
     : 'http://localhost:3000';
     
-      const response = await fetch(`${baseUrl}/api/get-blogpost-details?id=${id}`,  {
+      const response = await fetch(`${baseUrl}/api/get-blogpost-details?id=${encodeURIComponent(id)}`,  {
         cache: 'no-store', // Ensures the request is not cached
       });
+  if (response.status === 404) {
+    return null;
+  }
+
   const data = await response.json();
   console.log('data:', data);
     

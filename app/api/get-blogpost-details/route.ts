@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const id = searchParams.get('id') ?? '';
-  console.log('id:', id);
+
+  // blog_id is an integer column: anything else would make the backend query fail.
+  if (!/^\d{1,9}$/.test(id)) {
+    return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
+  }
+
   const requestBody = {
     limit: 1,
     filters: { blog_id: id },
@@ -27,7 +32,7 @@ export async function GET(req: NextRequest) {
     const data = await response.json();
     console.log('data:', data);
     if (!data || data.length === 0) {
-      throw new Error('Blog post not found');
+      return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
 
     return NextResponse.json({ blogpost: data[0] });
