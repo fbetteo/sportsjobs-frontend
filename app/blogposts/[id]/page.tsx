@@ -3,6 +3,7 @@ import MixedPricingCard from '@/components/MixedPriceCard';
 import BackToMainButton from '@/components/BackToMainButton';
 import styles from '../../../markdown.module.css';
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { fetchBlogPostDetails } from '@/lib/fetchBlogPostDetails';
 import SenjaWallOfLove from '@/components/WallOfLove';
 
@@ -15,10 +16,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     const blog_details = await fetchBlogPostDetails(params.id);
 
     if (!blog_details) {
-        return {
-            title: 'Job Not Found - SportsJobs Online',
-            description: 'The job you are looking for does not exist.',
-        };
+        notFound();
     }
 
     // The post summary alone: a generic jobs pitch appended here crowded out the search snippet.
@@ -60,13 +58,7 @@ export default async function BlogPostPage({ params }: { params: { id: string } 
     const blogpost = await fetchBlogPostDetails(params.id);
 
     if (!blogpost) {
-        return (
-            <Box p={5}>
-                <Heading as="h1" size="xl" mb={5}>
-                    Blogpost Not Found
-                </Heading>
-            </Box>
-        );
+        notFound();
     }
 
     const descriptionHtml = marked(blogpost.content);
